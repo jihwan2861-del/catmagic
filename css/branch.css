@@ -1,0 +1,30 @@
+/* 지점과 매장 넓히기의 자리만 정한다. 단추와 창과 카드의 모양은 css/ui.css에 있다. */
+/* 로비 오른쪽 위. 왼쪽에는 점장의 말풍선이 뜬다. 좁은 화면에서 고양이 카드와 겹치지 않게 카드가 열리면 숨는다. */
+#open-branch { position: absolute; top: 2px; right: calc(12px + env(safe-area-inset-right)); }
+.decorating #open-branch, #store-front:has(#cat-card:not([hidden])) #open-branch { display: none; }
+
+#branch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#branch-list .ui-card { padding: 9px 4px 13px; }
+#branch-list canvas { max-width: 156px; margin-bottom: 3px; }
+#branch-list strong { font-size: 19px; }
+#branch-about { margin: 14px 0 2px; font-size: 17px; text-align: center; }
+#branch-note { text-align: center; }
+/* 매장 크기의 단계 */
+#branch-size { display: flex; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+#branch-size li { flex: 1; padding: 2px 0 3px; border: 3px solid var(--ui-off-line); border-radius: 12px; background: var(--ui-off); color: var(--ui-off-ink); font-size: 16px; line-height: 1.3; text-align: center; }
+#branch-size .on { border-color: var(--ui-ink); background: var(--ui-exp); color: var(--ui-ink); }
+
+/* 눕힌 휴대폰에서는 카드와 설명을 옆으로 나눈다 */
+@media (max-height: 520px) and (min-width: 600px) {
+  dialog#branches { width: min(660px, 100vw - 28px); }
+  #branches .ui-body { display: grid; grid-template: 1fr auto auto auto 1fr / 1.100fr 1fr; column-gap: 18px; }
+  #branch-list { grid-area: 1 / 1 / -1; }
+  #branch-about { grid-area: 2 / 2; margin-top: 0; }
+  #branch-note { grid-area: 3 / 2; }
+  #branch-size { grid-area: 4 / 2; }
+}
+
+/* 꾸미기의 '벽과 바닥' 목록에 들어가는 넓히기 카드 */
+#cards[data-list="room"]:has([data-card="grow"]) { grid-template: repeat(2, minmax(0, 1fr)) / 1fr 1fr 1.150fr; }
+#cards [data-card="grow"] { grid-area: 1 / 3 / 3; justify-content: center; }
+#cards [data-card="grow"] canvas { width: 100%; max-height: none; margin-bottom: 6px; }

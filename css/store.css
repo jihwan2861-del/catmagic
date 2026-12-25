@@ -1,0 +1,108 @@
+/* 고양이 카페: 큰 매장과 꾸미기 */
+/* 매장이 화면을 가득 채우고, 위쪽 줄과 아래쪽 메뉴가 그 위에 뜬다. 꾸미는 동안에는 메뉴 자리에 꾸미기 판이 온다. */
+#home { position: fixed; z-index: 5; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--paper); }
+#home-top { z-index: 2; grid-area: 1 / 1; }
+
+#store { position: relative; grid-area: 1 / 1 / -1 / 1; overflow: hidden; background: #cfe8f5; }
+.decorating #store { grid-row-end: 3; }
+#store-box { position: absolute; inset: 0; }
+#store-box canvas:focus-visible { outline-offset: -4px; }
+
+/* 고칠 곳에 뜨는 분홍색 +. 매장을 따라다니므로 자리가 바뀔 때는 바로 옮겨 간다 */
+#fixes button { --face: #ff9fb3; --edge: #dd6f89; position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background-image: none; transform-origin: 50% 50%; transition: none; }
+
+/* 매장 위에 뜨는 것: 확대 단추와 고양이 카드 */
+#store-front { position: relative; z-index: 1; grid-area: 2 / 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left)); pointer-events: none; }
+#store-front:has(+ #decor[hidden] + #dock[hidden]) { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+#store-front > * { pointer-events: auto; }
+#zoom { display: grid; align-self: flex-end; gap: 7px; }
+#no-cats { margin: 0; padding: 8px 18px 15px; text-align: center; word-break: keep-all; }
+#cat-card { width: min(100%, 460px); margin-top: 18px; padding: 0 12px 19px; }
+#card-head { display: flex; align-items: center; gap: 6px; margin: -21px -2px 7px; }
+#card-head > * { flex: none; }
+#card-love { --face: #ffcbd6; --edge: #f198ac; padding-inline: 10px 13px; }
+#card-love .ui-icon { margin-right: 4px; }
+#card-rest { margin-left: auto; padding-inline: 11px; }
+#card-note { min-height: 1.400em; padding: 0 4px; }
+#card-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+#card-buttons .ui-btn { min-height: 52px; padding-inline: 6px; font-size: 16px; white-space: nowrap; }
+
+/* 꾸미기 판. 목록과 고르는 판의 높이가 같아서 매장이 움직이지 않는다 */
+#decor { grid-area: 3 / 1; justify-self: center; width: 100%; height: calc(290px + env(safe-area-inset-bottom)); max-width: 800px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+.decorating #store { border-bottom: 3px solid var(--ink); }
+#decor-list, #decor-sheet { display: flex; flex-direction: column; height: 100%; }
+#decor-head { display: flex; flex: none; align-items: center; gap: 10px; }
+#decor-head .ui-tabs { flex: 1; }
+#decor-head .ui-tabs button { min-height: 40px; }
+#decor-head .ui-tabs button::before { content: ""; position: absolute; inset: -4px 0; } /* 보이는 것보다 조금 넓게 눌린다 */
+#decor-done { flex: none; padding-inline: 11px; white-space: nowrap; }
+#cards { display: grid; flex: 1; grid-auto-flow: column; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-columns: 98px; gap: 7px; min-height: 0; margin: 0 -16px; padding: 11px 16px 7px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #e2c9bb transparent; }
+#cards[data-list="room"] { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+#cards:has(> .ui-note) { grid-auto-columns: 100%; }
+#cards .ui-note { grid-area: 1 / 1 / 3 / 2; place-self: center; max-width: 420px; text-align: center; text-wrap: balance; }
+#cards button, #looks button { min-height: 0; padding: 3px 4px 4px; }
+#cards canvas { flex: 0 1 auto; width: 76px; min-height: 0; max-height: 50px; object-fit: contain; }
+
+#sheet-head { display: flex; align-items: center; }
+#sheet-title { flex: 1; margin: 0; font-size: 22px; font-weight: 400; }
+#sheet-close { margin-block: -3px -5px; }
+#sheet-note { min-height: 1.400em; margin: 0 0 7px; line-height: 1.350; }
+#sheet-note.bad { color: #c03f5e; }
+#looks { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 0; }
+#looks canvas { flex: 0 1 auto; width: 100px; max-width: 100%; min-height: 0; max-height: 72px; border-radius: 9px; object-fit: contain; }
+#looks .about { display: flex; grid-column: 1 / -1; align-items: center; gap: 14px; margin: 0; padding: 6px 14px; border: 2.500px dashed #e2c9bb; border-radius: 18px; word-break: keep-all; }
+#looks .about canvas { flex: none; width: 120px; max-height: 84px; }
+#sheet-buttons { display: flex; flex: none; gap: 9px; margin-top: 10px; }
+#sheet-buttons .ui-btn { flex: 1 1 auto; gap: 4px; min-height: 52px; padding-inline: 5px; font-size: 17px; white-space: nowrap; }
+
+/* 고양이 목록. 아래쪽에 남은 사료와 사는 단추가 늘 보인다 */
+#cats-note { flex: none; padding: 14px var(--gap) 0; }
+#cat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+#cat-list .ui-card { width: 100%; height: 118px; padding: 6px 2px 11px; }
+#cat-list svg { width: 72px; overflow: visible; }
+#cat-list strong { font-size: 17px; }
+#cats .ui-foot { align-items: center; }
+#cats .ui-chip { min-width: 78px; }
+#cats .ui-foot > .ui-btn { min-height: 52px; font-size: 18px; }
+
+@media (max-height: 720px) {
+  #decor { height: calc(244px + env(safe-area-inset-bottom)); padding-block: 8px calc(10px + env(safe-area-inset-bottom)); }
+  #cards { grid-template-rows: minmax(0, 1fr); grid-auto-columns: 112px; }
+  #cards[data-list="room"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #cards button { justify-content: space-evenly; }
+  #cards canvas { width: 104px; max-width: 100%; max-height: 68px; }
+  #looks canvas { max-height: 40px; }
+  #looks .about canvas { max-height: 62px; }
+  #looks .is-locked::before { top: 7px; width: 30px; height: 30px; }
+  #sheet-buttons { margin-top: 7px; }
+  #sheet-buttons .ui-btn { min-height: 46px; padding-block: 3px 9px; }
+}
+
+@media (max-width: 350px) {
+  #sheet-buttons { gap: 6px; }
+  #decor-head { gap: 6px; margin-inline: -5px; }
+  #decor-head .ui-tabs button { padding-inline: 3px; font-size: 15px; }
+  #decor-done { padding-inline: 8px; font-size: 15px; }
+  #card-buttons { grid-template-columns: 1fr 1fr; }
+  :is(#card-buttons, #sheet-buttons) .ui-icon:not([data-icon="coin"]) { display: none; }
+}
+
+/* 휴대폰을 눕히면 꾸미기 판을 매장 옆에 둔다 */
+@media (max-height: 520px) and (min-width: 600px) {
+  #cat-card { width: min(100%, 600px); }
+  #home.decorating { grid-template-columns: minmax(0, 1fr) auto; }
+  .decorating #store { grid-row-end: -1; border-bottom: 0; }
+  #decor { grid-area: 1 / 2 / -1; width: calc(350px + env(safe-area-inset-right)); height: auto; padding-right: calc(16px + env(safe-area-inset-right)); border-left: 3px solid var(--ink); }
+  #cards { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  #cards[data-list="room"] { grid-template-columns: 1fr 1fr; }
+  #cards canvas { max-height: 52px; }
+  #sheet-buttons .ui-icon:not([data-icon="coin"]) { display: none; }
+  #looks button { justify-content: space-evenly; }
+  #looks canvas { max-height: 72px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #fixes button { animation: calling 1.200s ease-in-out infinite; }
+  #cat-card { animation: rise .22s ease-out; }
+}
+@keyframes calling { 50% { scale: 1.130; } }

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>냥글냥글</title>
+<meta name="claude:search" content="기둥에 섞여 앉은 고양이를 색깔별로 모으는 한국어 퍼즐 게임 프로토타입. 고양이를 손으로 들어 옮기거나 기둥을 차례로 누른다. 같은 고양이끼리 만나면 하나로 길어지고, 네 칸을 채우면 완성된다. 치즈냥을 완성하면 잠든 고양이가 깨어난다. 검은냥은 상자를 열고, 회색냥은 방석을, 삼색냥은 되돌리기를 준다. 100스테이지이며, 스테이지를 깨면 받는 코인으로 점장 설기와 함께 큰 3D 아이소메트릭 고양이 카페를 고치고, 테이블과 소파, 숨숨집, 캣타워를 칸에 맞춰 놓아 꾸민다. 경험치로 레벨이 오르면 새 가구가 열린다. 물 정렬 퍼즐, 워터 소트, cat sort puzzle.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/store.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/flow.css">
+<link rel="stylesheet" href="css/branch.css">
+</head>
+<body>
+<section id="title-screen" tabindex="-1" class="flow-title" aria-label="냥글냥글">
+  <div class="flow-cloud" style="left:6%;top:15%"></div>
+  <div class="flow-cloud" style="right:2%;top:5%;scale:.72"></div>
+  <div class="flow-far"></div>
+  <div class="flow-ground"></div>
+  <div id="title-street" aria-hidden="true"></div>
+  <h1 id="logo"></h1>
+  <button type="button" id="start"><span class="ui-btn is-main"><i class="ui-icon" data-icon="paw"></i>눌러서 시작</span></button>
+  <span id="title-load" class="ui-bar" hidden></span>
+  <button type="button" id="title-sound" class="ui-icon-btn" aria-label="소리"></button>
+</section>
+
+<div id="room" aria-hidden="true" hidden>
+  <div class="window"><svg viewBox="0 0 400 90"><g fill="#fff"><path d="M70 50q2-16 18-13q8-14 22-4q16-4 18 10q10 2 8 12H66q-6-3 4-5z"/><path d="M286 40q2-12 14-10q8-11 19-2q13-2 14 8q8 2 6 10H284q-6-3 2-6z"/></g></svg></div>
+  <div class="ledge"></div>
+  <div class="floor"></div>
+  <svg class="vine left" viewBox="0 0 70 110"><g id="leaves" fill="#a9cd72" stroke="#5f7a45" stroke-width="3" stroke-linejoin="round"><path d="M10-4Q34 30 16 92" fill="none" stroke-linecap="round"/><path d="M16 0Q50-6 58 18Q30 28 16 0Z"/><path d="M20 26Q52 24 54 50Q26 54 20 26Z"/><path d="M20 44Q-8 40-12 66Q18 72 20 44Z"/><path d="M19 64Q44 66 42 88Q20 88 19 64Z"/><path d="M16 84Q0 86 4 106Q22 104 16 84Z"/></g></svg>
+  <svg class="vine right" viewBox="0 0 70 110"><use href="#leaves"/></svg>
+  <svg class="pot left" viewBox="0 0 84 96"><g id="pot" stroke-width="3" stroke-linejoin="round"><g fill="#a9cd72" stroke="#5f7a45"><path d="M42 48Q8 50 4 24Q34 18 42 48Z"/><path d="M42 48Q76 50 80 24Q50 18 42 48Z"/><path d="M42 50Q22 22 42 2Q62 22 42 50Z"/></g><g fill="#f9b8a4" stroke="#8a5a4c"><path d="M18 58H66L60 92Q59 95 56 95H28Q25 95 24 92Z"/><rect x="12" y="46" width="60" height="14" rx="5"/></g></g></svg>
+  <svg class="pot right" viewBox="0 0 84 96"><use href="#pot"/></svg>
+</div>
+
+<main id="app" tabindex="-1" hidden>
+  <header class="ui-top is-over">
+    <button type="button" class="ui-icon-btn" id="open-pause" aria-label="잠깐 멈춤"><i class="ui-icon" data-icon="pause"></i></button>
+    <h1 id="title"></h1>
+    <span id="hope"></span>
+  </header>
+
+  <div id="helper">
+    <button type="button" id="call" aria-label="도우미 부르기" disabled><svg id="helper-cat" viewBox="0 -9 60 45" aria-hidden="true"></svg><span id="help-badge" hidden>도움</span></button>
+    <p class="ui-bubble" id="message" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div id="stage"></div>
+
+  <footer id="tools">
+    <button type="button" class="ui-btn is-tall" id="undo"><i class="ui-icon" data-icon="undo"></i>되돌리기<b class="ui-count" id="undo-left">3</b></button>
+    <button type="button" class="ui-btn is-tall" id="cushion"><i class="ui-icon" data-icon="cushion"></i>방석 놓기<b class="ui-count" id="cushion-left">1</b></button>
+    <button type="button" class="ui-btn is-tall" id="peek" aria-pressed="false" hidden><i class="ui-icon" data-icon="box"></i>들추기<b class="ui-count" id="peek-left">1</b></button>
+    <button type="button" class="ui-btn is-tall" id="restart"><i class="ui-icon" data-icon="retry"></i>다시 하기</button>
+  </footer>
+</main>
+
+<section id="home" tabindex="-1" aria-label="고양이 카페" hidden>
+  <header id="home-top" class="ui-top is-over">
+    <div><button type="button" class="ui-level" id="my-level"></button><button type="button" class="ui-icon-btn" id="leave" aria-label="뒤로 가기" hidden><i class="ui-icon" data-icon="back"></i></button></div>
+    <h1 id="cafe-title" hidden>꾸미기</h1>
+    <div><p class="ui-chip"><i class="ui-icon" data-icon="coin"></i><span class="sr">코인 </span><b id="coins"></b></p><button type="button" class="ui-icon-btn" id="open-settings" aria-label="설정"><i class="ui-icon" data-icon="gear"></i></button></div>
+  </header>
+  <div id="store">
+    <div id="store-box"></div>
+    <div id="fixes"></div>
+  </div>
+  <div id="store-front">
+    <button type="button" class="ui-btn is-small" id="open-branch"></button>
+    <button type="button" class="ui-btn is-small" id="fix-next">카페 고치기 <b class="ui-count" id="fix-count"></b></button>
+    <div id="zoom"><button type="button" class="ui-icon-btn is-small" data-zoom="1.3" aria-label="크게 보기"><i class="ui-icon" data-icon="plus"></i></button><button type="button" class="ui-icon-btn is-small" data-zoom="0.77" aria-label="작게 보기"><i class="ui-icon" data-icon="minus"></i></button></div>
+    <p class="ui-panel" id="no-cats" hidden>스테이지 1을 깨면 첫 고양이가 와요.</p>
+    <div class="ui-panel" id="cat-card" hidden>
+      <div id="card-head"><p class="ui-name" id="card-name"></p><p class="ui-name" id="card-love"></p><button type="button" class="ui-btn is-small" id="card-rest">쉬게 하기</button><button type="button" class="ui-icon-btn is-small ui-close" id="card-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+      <p class="ui-note" id="card-note" aria-live="polite"></p>
+      <div id="card-buttons"></div>
+    </div>
+  </div>
+  <div id="decor" hidden>
+    <div id="decor-list">
+      <div id="decor-head"><div class="ui-tabs" role="group" aria-label="고를 것"><button type="button" data-tab="goods">가구</button><button type="button" data-tab="box">보관함 <b class="ui-count" id="box-count">0</b></button><button type="button" data-tab="room">벽과 바닥<i class="ui-dot" id="room-dot" hidden></i></button></div><button type="button" class="ui-btn is-main is-small" id="decor-done">다 했어요</button></div>
+      <div id="cards"></div>
+    </div>
+    <div id="decor-sheet" hidden>
+      <div id="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="ui-icon-btn is-small ui-close" id="sheet-close" aria-label="그만두기"><i class="ui-icon" data-icon="close"></i></button></div>
+      <p class="ui-note" id="sheet-note" aria-live="polite"></p>
+      <div id="looks"></div>
+      <div id="sheet-buttons"><button type="button" class="ui-btn" id="sheet-no"></button><button type="button" class="ui-btn" id="sheet-turn"><i class="ui-icon" data-icon="turn"></i>돌리기</button><button type="button" class="ui-btn is-main" id="sheet-yes"></button></div>
+    </div>
+  </div>
+  <footer id="dock" class="ui-dock is-over">
+    <button type="button" class="ui-btn is-main is-big" id="go-puzzle"></button>
+    <button type="button" class="ui-btn is-tall" id="open-map"><i class="ui-icon" data-icon="map"></i>지도</button>
+    <button type="button" class="ui-btn is-tall" id="open-decor"><i class="ui-icon" data-icon="sofa"></i>꾸미기<i class="ui-dot" id="decor-dot" hidden></i></button>
+    <button type="button" class="ui-btn is-tall" id="open-cats"><i class="ui-icon" data-icon="cat"></i>고양이<b class="ui-count" id="cat-count"></b></button>
+  </footer>
+</section>
+
+<section id="map" tabindex="-1" aria-label="스테이지 지도" hidden>
+  <header class="ui-top">
+    <button type="button" class="ui-icon-btn" id="map-back" aria-label="카페로 돌아가기"><i class="ui-icon" data-icon="back"></i></button>
+    <h1>스테이지 지도</h1>
+    <p class="ui-chip"><i class="ui-icon" data-icon="paw"></i><span class="sr">모은 발바닥 </span><b id="map-paws"></b></p>
+  </header>
+  <div id="map-road"></div>
+</section>
+
+<dialog class="ui-window" id="ready" aria-labelledby="ready-title">
+  <div class="ui-head"><h2 id="ready-title"></h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body" id="ready-body"></div>
+  <div class="ui-foot" id="ready-foot"></div>
+</dialog>
+
+<dialog class="ui-window" id="pause" aria-labelledby="pause-title">
+  <div class="ui-head"><h2 id="pause-title">잠깐 멈춤</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body"><label class="ui-switch"><input type="checkbox" data-sound><i class="ui-icon" data-icon="sound"></i>소리</label></div>
+  <div class="ui-foot flow-stack">
+    <button type="button" class="ui-btn is-main" data-pick="" autofocus><i class="ui-icon" data-icon="play"></i>계속하기</button>
+    <button type="button" class="ui-btn" data-pick="retry"><i class="ui-icon" data-icon="retry"></i>다시 하기</button>
+    <button type="button" class="ui-btn" data-pick="home"><i class="ui-icon" data-icon="home"></i>카페로</button>
+  </div>
+</dialog>
+
+<dialog class="ui-window is-party" id="result" aria-labelledby="result-title">
+  <div class="ui-head"><h2 id="result-title"></h2></div>
+  <div class="ui-body">
+    <div class="flow-cheer">
+      <div id="result-cats" class="ui-rays"></div>
+      <p class="ui-stamps is-big" id="result-paws" role="img"></p>
+    </div>
+    <div class="flow-gains">
+      <p class="ui-note" id="result-note"></p>
+      <p class="flow-gain"><span class="ui-chip"><i class="ui-icon" data-icon="coin"></i><span class="sr">코인 </span><b id="result-coins"></b></span><b id="result-coin-plus"></b></p>
+      <p class="flow-gain"><span class="ui-level" id="result-level" role="img"></span><b id="result-xp-plus"></b></p>
+      <div id="result-new" class="flow-new" hidden></div>
+    </div>
+  </div>
+  <div class="ui-foot"><button type="button" class="ui-btn" id="result-home" data-pick="home">카페로</button><button type="button" class="ui-btn is-main" id="result-next" data-pick="next" autofocus>다음 스테이지</button></div>
+</dialog>
+
+<dialog class="ui-window is-party" id="level-up" aria-labelledby="up-title">
+  <div class="ui-head"><h2 id="up-title"></h2></div>
+  <div class="ui-body">
+    <div id="up-new">
+      <div class="ui-rays flow-prize"><canvas id="up-art" width="440" height="300" aria-hidden="true"></canvas></div>
+      <div><p class="flow-name"><b>새로 열림</b><span id="up-name"></span></p><p class="ui-note" id="up-note"></p><div id="up-picks"></div></div>
+    </div>
+    <p id="up-gift" class="flow-gift"></p>
+  </div>
+  <div class="ui-foot"><button type="button" class="ui-btn" id="up-next" data-pick="">계속</button><button type="button" class="ui-btn is-main" id="up-place" autofocus>바로 놓아 보기</button></div>
+</dialog>
+
+<dialog class="ui-window" id="mine" aria-labelledby="mine-title">
+  <div class="ui-head"><h2 id="mine-title">내 레벨</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body">
+    <p class="flow-mine"><span class="ui-level" id="mine-bar" role="img"></span><span id="mine-left"></span></p>
+    <h3>다음에 열리는 것</h3>
+    <ul class="ui-rows" id="mine-next"></ul>
+    <h3>경험치를 받는 때</h3>
+    <ul id="mine-how"></ul>
+  </div>
+</dialog>
+
+<dialog class="ui-window" id="branches" aria-labelledby="branches-title">
+  <div class="ui-head"><h2 id="branches-title">우리 매장</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body">
+    <div id="branch-list" role="group" aria-label="지점 고르기"></div>
+    <p id="branch-about"></p>
+    <p class="ui-note" id="branch-note" aria-live="polite"></p>
+    <ol id="branch-size" role="img"></ol>
+  </div>
+  <div class="ui-foot"><button type="button" class="ui-btn is-main" id="branch-do"></button></div>
+</dialog>
+
+<dialog class="ui-window is-party" id="notice" aria-labelledby="notice-title">
+  <div class="ui-head"><h2 id="notice-title">레벨이 생겼어요!</h2></div>
+  <div class="ui-body">
+    <p class="flow-mine"><span class="ui-level" id="notice-bar" role="img"></span></p>
+    <p id="notice-text"></p>
+    <p class="ui-note" id="notice-note"></p>
+  </div>
+  <div class="ui-foot"><button type="button" class="ui-btn is-main" data-pick="" autofocus>좋아요</button></div>
+</dialog>
+
+<dialog class="ui-window" id="settings" aria-labelledby="settings-title">
+  <div class="ui-head"><h2 id="settings-title">설정</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body">
+    <label class="ui-switch"><input type="checkbox" data-sound><i class="ui-icon" data-icon="sound"></i>소리</label>
+    <button type="button" class="ui-btn" id="copy">플레이 기록 복사</button>
+    <div class="flow-test" id="for-test" hidden>
+      <h3>시험용</h3>
+      <label class="ui-switch"><input type="checkbox" id="unlock"><i class="ui-icon" data-icon="map"></i>스테이지 모두 열기</label>
+      <button type="button" class="ui-btn" id="gift"><i class="ui-icon" data-icon="gift"></i>코인, 고양이, 가구 모두 받기</button>
+    </div>
+    <p class="ui-note" id="summary" role="status"></p>
+    <textarea id="log" readonly hidden aria-label="플레이 기록"></textarea>
+  </div>
+</dialog>
+
+<dialog id="story" aria-labelledby="story-title">
+  <div id="story-head"><p class="ui-name" id="story-title"></p><button type="button" class="ui-btn is-small" id="story-skip">넘기기</button></div>
+  <svg id="story-art" aria-hidden="true"></svg>
+  <div class="ui-panel" id="story-box"><p class="ui-name" id="story-who"></p><p id="story-text" aria-live="polite"></p><button type="button" class="ui-btn is-main" id="story-next">다음</button></div>
+</dialog>
+
+<dialog class="ui-window" id="cats" aria-labelledby="cats-title">
+  <div class="ui-head"><h2 id="cats-title">우리 고양이</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <p class="ui-note" id="cats-note" aria-live="polite"></p>
+  <div class="ui-body"><ul id="cat-list"></ul></div>
+  <div class="ui-foot"><p class="ui-chip"><i class="ui-icon" data-icon="food"></i><span class="sr">남은 사료 </span><b id="food-left"></b></p><button type="button" class="ui-btn is-main is-small" id="buy-food"></button></div>
+</dialog>
+
+<dialog class="ui-window" id="help" aria-labelledby="help-title">
+  <div class="ui-head"><h2 id="help-title">도우미 부르기</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body">
+    <p class="ui-note" id="help-note" aria-live="polite"></p>
+    <ul class="ui-rows" id="helpers"></ul>
+  </div>
+</dialog>
+
+<dialog class="ui-window" id="ask" aria-labelledby="ask-title">
+  <div class="ui-head"><h2 id="ask-title">방석 더 놓기</h2><button type="button" class="ui-icon-btn ui-close" aria-label="닫기"><i class="ui-icon" data-icon="close"></i></button></div>
+  <div class="ui-body"><i class="ui-icon" data-icon="cushion"></i><p class="ui-note" id="ask-note"></p></div>
+  <div class="ui-foot"><button type="button" class="ui-btn is-main" id="ask-yes" autofocus></button></div>
+</dialog>
+
+<script src="js/ui.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/cats.js"></script>
+<script src="js/cat-images.js"></script>
+<script src="js/hold.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/player.js"></script>
+<script src="js/owner.js"></script>
+<script src="js/cafe.js"></script>
+<script src="js/things.js"></script>
+<script src="js/floor.js"></script>
+<script src="js/store.js"></script>
+<script src="js/branch.js"></script>
+<script src="js/store-pics.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/city.js"></script>
+<script src="js/cafe-room.js"></script>
+<script src="js/actor-pics.js"></script>
+<script src="js/life.js"></script>
+<script src="js/life-view.js"></script>
+<script src="js/store-view.js"></script>
+<script src="js/branch-view.js"></script>
+<script src="js/cafe-view.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/windows.js"></script>
+<script src="js/level-view.js"></script>
+<script src="js/home.js"></script>
+<script src="js/result-view.js"></script>
+<script src="js/map-view.js"></script>
+<script src="js/title-view.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
