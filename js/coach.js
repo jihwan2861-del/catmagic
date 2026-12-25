@@ -22,6 +22,7 @@
     let shown = ''; // 보여 주는 안내의 이름
     let drawn = ''; // 마지막으로 그린 자리
     let frame = 0;
+    let press = []; // 누르면 단추가 눌리는 네모들. 보이는 밝은 자리와 같다
 
     const cover = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
@@ -55,8 +56,7 @@
       const place = (e, x, y) => { e.style.translate = `${Math.round(x)}px ${Math.round(y)}px`; };
       place(ring, target.left, target.top);
       Object.assign(ring.style, { width: `${target.right - target.left}px`, height: `${target.bottom - target.top}px`, borderRadius: `${round}px` });
-      // 단추 자리만 뚫려서 진짜 단추가 눌린다
-      block.style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0ZM${target.left} ${target.top}H${target.right}V${target.bottom}H${target.left}Z")`;
+      press = [target, ...(now.tapLit ? [lit] : [])];
       const up = bottom + HAND > innerHeight - 4; // 아래에 자리가 없으면 손가락이 위에서 내려온다
       const wide = right - left > 90;
       hand.classList.toggle('up', up);
@@ -68,6 +68,7 @@
     function look() {
       frame = requestAnimationFrame(look);
       now = document.querySelector('dialog[open], .flow-paw') ? null : next();
+      if (now && !now.button.getClientRects().length) now = null; // 아직 화면에 없는 단추
       if (!now) {
         shown = drawn = '';
         box.hidden = true;
@@ -83,11 +84,18 @@
       draw();
     }
 
-    // 다른 곳을 눌렀다. 밝은 곳이면 단추를 누른 것으로 치고, 어두운 곳이면 손가락을 한 번 더 흔든다.
-    block.addEventListener('click', ({ clientX: x, clientY: y }) => {
+    // 화면은 막이 모두 받는다. 밝은 곳이면 단추를 대신 눌러 주고, 어두운 곳이면 말풍선을 한 번 흔든다.
+    // 단추가 매장을 따라 움직이는 동안에도 보이는 자리를 누르면 꼭 눌린다.
+    const isLit = ({ clientX: x, clientY: y }) => press.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom);
+    block.addEventListener('pointerdown', (event) => {
+      if (!now || !isLit(event)) return;
+      const { button } = now;
+      button.classList.add('is-down');
+      setTimeout(() => button.classList.remove('is-down'), 160);
+    });
+    block.addEventListener('click', (event) => {
       if (!now) return;
-      const { lit, tapLit, button } = now;
-      if (tapLit && x > lit.left && x < lit.right && y > lit.top && y < lit.bottom) return button.click();
+      if (isLit(event)) return now.button.click();
       if (!calm.matches) say.animate({ scale: [1, 1.05, 1] }, 260);
     });
     box.querySelector('#coach-skip').addEventListener('click', onSkip);

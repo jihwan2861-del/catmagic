@@ -150,7 +150,9 @@
       const old = thing && oldThing(thing);
       if (thing && !old) continue;
       const [x, y] = stage.toPage(...(old ? [...Store.middleOf(old), 0.9] : FIX_AT[id]));
-      button.style.transform = `translate(${x - left}px, ${y - top}px) scale(${scale})`;
+      // 자리는 translate로 준다. transform으로 주면 커졌다 작아지는 움직임(scale)이 자리까지 흔든다
+      button.style.translate = `${x - left}px ${y - top}px`;
+      button.style.transform = `scale(${scale})`;
     }
   }
 
