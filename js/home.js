@@ -2,7 +2,7 @@
 (function (root) {
   const S = root.CatShop;
   const Cafe = root.CafeRules;
-  const { Ui, StoreView: Store, BranchView, CafeBranch: Branch, LevelView, Windows, CatFlow: Flow, CatPlayer: Player } = root;
+  const { Ui, Coach, StoreView: Store, BranchView, CafeBranch: Branch, LevelView, Windows, CatFlow: Flow, CatPlayer: Player } = root;
   const { cat } = root.CatArt;
   const INK = '#2e211d';
   const $ = (id) => document.getElementById(id);
@@ -27,6 +27,7 @@
   let play;
   let coins = 0; // 지금 화면에 보이는 코인
   let picked = -1; // 카드를 보고 있는 고양이
+  let coach; // 처음 고칠 때의 안내
 
   // 위쪽의 레벨과 코인, 아래쪽 메뉴를 지금 기록에 맞게 그린다. 꾸미는 동안에는 레벨 대신 뒤로 가기와 제목이 보인다.
   function drawTop() {
@@ -122,6 +123,29 @@
     pickCat(id);
   }
 
+  // ---- 처음 고칠 때의 안내 ----
+  // 지금 누르라고 가리킬 것. 무엇을 가르칠지는 cafe.js의 guide가 정한다.
+  function pointAt() {
+    const step = Cafe.guide(saved);
+    if (!step || picked >= 0) return null;
+    if (step !== 'fix') {
+      if (Store.isDecorating()) return null;
+      const text = step === 'next' ? '잘했어! 스테이지를 깨면 코인이 모여. 남은 곳도 하나씩 고치자!' : '재료비가 조금 모자라네. 스테이지를 깨서 코인을 모아 오자!';
+      return { id: step, button: $('go-puzzle'), text };
+    }
+    const lit = Store.counterBox();
+    if (!lit) return null;
+    if (Store.isDecorating()) return { id: 'buy', button: $('sheet-yes'), lit, text: '새 계산대야! 고치기를 누르면 이렇게 바뀌어.' };
+    const button = document.querySelector('#fixes [data-slot="counter"]');
+    return button && { id: 'fix', button, lit, tapLit: true, text: '여기 분홍색 +를 눌러서 계산대부터 고쳐 보자!' };
+  }
+
+  function guided(state) {
+    if (saved.cafe.guide === state) return;
+    saved.cafe.guide = state;
+    save();
+  }
+
   // ---- 열고 닫기 ----
   // key가 있으면 그 가구가 골라진 꾸미기를 연다
   function open(key) {
@@ -130,10 +154,12 @@
     closeCard();
     Store.open(key);
     drawTop();
+    if (saved.cafe.guide !== 'done') coach.start();
     Windows.focusOn($('home'), $(key ? 'leave' : 'go-puzzle'));
   }
 
   function close() {
+    coach.stop();
     Store.close();
     $('home').hidden = true;
   }
@@ -168,6 +194,20 @@
       },
     });
     BranchView.init({ saved, save, play, onChange: drawTop });
+    coach = Coach.create({
+      next: pointAt,
+      onShow(step) {
+        if (step === 'fix') guided('on');
+        if (step === 'fix' || step === 'buy') Store.seeCounter();
+        play([[620, 700, 0, 0.05], [700, 640, 0.06, 0.06]]);
+      },
+      onSkip: () => guided('done'),
+    });
+    $('go-puzzle').addEventListener('click', () => { // 가리킨 대로 스테이지로 간다
+      const step = Cafe.guide(saved);
+      if (step === 'next') guided('done');
+      else if (step === 'earn') guided('earn');
+    });
     $('leave').addEventListener('click', Store.back);
     $('home').addEventListener('keydown', (event) => { if (event.key === 'Escape') Store.back(); });
     $('go-puzzle').addEventListener('click', flow.play);

@@ -31,10 +31,10 @@
       ],
     },
     {
-      id: 'dusty', need: 0, cleared: 1, cafe: true, title: '1장 · 먼지 쌓인 카페', lines: [
+      id: 'dusty', need: 0, cleared: 1, cafe: true, coins: 30, title: '1장 · 먼지 쌓인 카페', lines: [
         { face: 'proud', text: '짜잔! 여기가 우리 카페야.' },
         { face: 'flustered', text: '먼지가 조금… 많지?' },
-        { face: 'smile', text: '끌어서 둘러보다가 분홍색 +를 누르면, 그 자리를 고칠 수 있어.' },
+        { face: 'smile', text: '그래서 재료비를 준비했어. 자, 30코인! 이걸로 한 곳을 고쳐 보자.' },
         { who: '치즈', face: 'smile', text: '야옹. (계산대부터 고치자. 거기가 제일 따뜻해.)' },
       ],
     },
@@ -115,5 +115,16 @@
     return scene.coins || 0;
   }
 
-  return { SLOTS, STORY, CHATS, setUp, priceOf, styleOf, owns, own, isDone, doneCount, isOpen, choose, nextStory, finishStory };
+  // ---- 처음 고칠 때의 안내 ----
+  // 지금 가르쳐 줄 것: fix 계산대를 고치기, earn 모자란 코인을 모으러 가기, next 다음 스테이지로 가기. 없으면 ''
+  // saved.cafe.guide는 어디까지 했는지다: 없음, earn(코인을 모으라고 알렸다), on(고치기를 가르치는 중), done(끝났다)
+  function guide(saved) {
+    const { cafe } = saved;
+    if (cafe.guide === 'done' || (saved.branch || 1) !== 1 || !cafe.seen.includes('dusty')) return '';
+    const done = doneCount(saved);
+    if (!done) return saved.coins >= PRICES[0] ? 'fix' : cafe.guide ? '' : 'earn';
+    return done === 1 && cafe.guide === 'on' && cafe.seen.includes('first') ? 'next' : '';
+  }
+
+  return { guide, SLOTS, STORY, CHATS, setUp, priceOf, styleOf, owns, own, isDone, doneCount, isOpen, choose, nextStory, finishStory };
 });

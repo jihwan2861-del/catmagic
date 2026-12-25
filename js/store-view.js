@@ -154,6 +154,18 @@
     }
   }
 
+  // 처음 고치는 안내가 밝게 비출 계산대의 자리(화면의 네모). 고르는 판이 열려 있으면 손에 든 계산대다. 없으면 null
+  function counterBox() {
+    const thing = decorating ? hand && hand.thing.id === 'counter' && hand.thing : oldThing('counter');
+    if (!thing) return null;
+    const [x0, y0, x1, y1] = F.area(thing);
+    const spots = [0, 2.1].flatMap((z) => [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].map(([x, y]) => stage.toPage(x, y, z)));
+    const [xs, ys] = [0, 1].map((i) => spots.map((spot) => spot[i]));
+    const { left, top, right, bottom } = stage.canvas.getBoundingClientRect();
+    const head = decorating ? $('home-top').getBoundingClientRect().bottom + 8 : top; // 꾸미는 동안에는 위쪽 줄이 매장을 가린다
+    return { left: Math.max(left, Math.min(...xs) - 8), top: Math.max(head, Math.min(...ys)), right: Math.min(right, Math.max(...xs) + 8), bottom: Math.min(bottom, Math.max(...ys) + 8) };
+  }
+
   // ---- 꾸미기 시작과 끝 ----
   function start() {
     decorating = true;
@@ -622,5 +634,13 @@
       stage.look(1.3, 7.8);
     },
     isDecorating: () => decorating,
+    counterBox,
+    // 계산대가 잘 보이게 옮겨 간다. 꾸미는 동안에는 위쪽 줄에 가리지 않게 조금 아래에 보인다
+    seeCounter() {
+      if (!decorating) return seeThing(oldThing('counter'));
+      const [x, y] = Store.middleOf(hand.thing);
+      const down = 0.45 / stage.camera.zoom;
+      stage.look(x - down, y - down);
+    },
   };
 })(self);

@@ -1,0 +1,25 @@
+/* 처음 하는 일을 가르쳐 주는 안내. 자리는 js/coach.js가 정한다 */
+#coach { position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; }
+#coach-dim { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgb(46 28 26 / .62); }
+#coach-dim .hole { fill: #000; }
+#coach-block { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+#coach-ring { position: absolute; top: 0; left: 0; border: 4px solid #ffd95c; box-shadow: 0 0 0 3px #2e211d; }
+#coach-hand { position: absolute; top: 0; left: 0; width: 52px; height: 54px; }
+#coach-hand svg { display: block; width: 100%; height: 100%; margin-left: -24px; overflow: visible; rotate: -18deg; transform-origin: 46% 5%; }
+#coach-hand.up svg { rotate: 162deg; }
+#coach-say { position: absolute; top: 0; left: 0; display: grid; grid-template-columns: 1fr auto; align-items: start; width: min(330px, 100vw - 24px); padding: 0 14px 19px; pointer-events: auto; }
+#coach-say .ui-name { margin-top: -20px; }
+#coach-skip { margin-top: -20px; }
+#coach-text { grid-column: 1 / -1; margin: 9px 4px 0; font-size: 18px; line-height: 1.400; text-wrap: balance; word-break: keep-all; }
+/* 안내가 뜬 동안에는 가리키는 +만 보인다 */
+body:has(#coach:not([hidden])) #fixes button:not([data-slot="counter"]) { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #coach-dim { animation: coach-in .25s ease-out; }
+  #coach-ring { animation: coach-ring 1s ease-in-out infinite; }
+  #coach-hand svg { animation: coach-tap 1s ease-in-out infinite; }
+}
+@keyframes coach-in { from { opacity: 0; } }
+@keyframes coach-ring { 50% { scale: 1.060; } }
+@keyframes coach-tap { 50% { translate: 5px var(--back, 10px); } }
+#coach-hand.up { --back: -10px; }
